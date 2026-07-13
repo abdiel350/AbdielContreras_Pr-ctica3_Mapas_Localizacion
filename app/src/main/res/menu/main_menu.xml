@@ -18,6 +18,11 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/menu_settings"
+        android:title="Setting geocercados"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/menu_about"
         android:title="About"
         app:showAsAction="never" />

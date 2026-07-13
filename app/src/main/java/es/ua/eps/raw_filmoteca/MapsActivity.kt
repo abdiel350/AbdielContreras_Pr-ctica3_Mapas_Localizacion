@@ -14,7 +14,9 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_maps) // Un layout con un fragment de mapa
+        setContentView(R.layout.activity_maps) // layout de mapa
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setDisplayShowHomeEnabled(true)
         val mapFragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         mapFragment.getMapAsync(this)
     }
@@ -26,12 +28,23 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         val snippet = intent.getStringExtra("SNIPPET")
 
         val location = LatLng(lat, lon)
-        googleMap.addMarker(
+
+        // Guardamos el marcador en una variable para poder abrir la ventanita
+        val marcador = googleMap.addMarker(
             MarkerOptions()
-            .position(location)
-            .title(title)
-            .snippet(snippet))
+                .position(location)
+                .title(title)
+                .snippet(snippet)
+        )
+
+        // ESTO HACE QUE APAREZCA EL DIRECTOR Y AÑO AUTOMÁTICAMENTE
+        marcador?.showInfoWindow()
 
         googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 15f))
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        finish()
+        return true
     }
 }

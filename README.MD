@@ -1,4 +1,89 @@
-# Práctica Tema 1 - Servicios de las Plataformas Móviles
+# Práctica Tema 3 - Servicios de las Plataformas Móviles, servicios de mapas y localización 
+
+PARTE 1: INTEGRACIÓN DEL SERVICIO DE MAPAS
+
+ - Reestructuración de la Entidad de Datos
+  
+ - Para soportar la nueva funcionalidad, se ha modificado la clase Film y el orquestador FilmDataSource. 
+
+ - Clase Film: Se han incorporado propiedades de precisión de punto flotante (Double) para representar la latitud y longitud. Asimismo, se ha añadido la propiedad booleana isGeofenceActive para persistir el estado de la monitorización en cada objeto.
+
+ - FilmDataSource: El orquestador de datos ahora inicializa cada registro con sus coordenadas específicas, permitiendo una transición fluida hacia la capa visual.
+
+ *** Implementación de MapsActivity  y Google Maps SDK ***
+
+Se ha desarrollado una actividad dedicada que integra el Google Maps SDK. Las principales características incluyen:
+
+    Geolocalización del Rodaje: La actividad recibe las coordenadas mediante Intents y sitúa un marcador dinámico en el punto exacto de grabación.
+
+    InfoWindow Personalizada: Cumpliendo con el requerimiento técnico, se ha configurado el marcador para que, al ser pulsado, despliegue una ventana de información que muestra jerárquicamente el Título de la película y un snippet detallado con el Director y el Año de estreno.
+
+    Control de Cámara: El mapa implementa un auto-zoom de nivel 15 al iniciar para garantizar que el usuario tenga contexto visual inmediato del área de rodaje.
+
+PARTE 2: SISTEMA DE LOCALIZACIÓN Y GEOFENCING
+ 
+ Arquitectura de Geocercado
+
+Se ha implementado un sistema de monitorización de perímetros utilizando GeofencingClient. El sistema está configurado para:
+
+    Radio de Acción: Un radio dinámico (por defecto 500 metros) que supervisa la posición del usuario en segundo plano.
+
+    Gestión de Transiciones: El motor de localización detecta el evento GEOFENCE_TRANSITION_ENTER, garantizando que el usuario sea notificado en el momento exacto de la entrada al perímetro.
+
+   Interfaz de Usuario Reactiva y Dinámica
+
+  En la pantalla de edición (FilmDataActivity), se ha sustituido el diseño estático por una UI de estados:
+
+    Botón Añadir Geocercado (Verde): Aparece cuando la película no está siendo monitorizada. Su activación registra la geocerca en Google Play Services.
+
+    Botón Eliminar Geocercado (Rojo): Aparece automáticamente si el sistema detecta que el aviso ya está activo, permitiendo la eliminación selectiva de la geocerca mediante removeGeofences para optimizar el consumo energético del dispositivo.
+
+  Procesamiento en Segundo Plano
+
+ Se ha desarrollado el GeofenceBroadcastReceiver, un componente que actúa de forma independiente al ciclo de vida de la interfaz. Este componente intercepta los eventos de ubicación y dispara una notificación al sistema con importancia alta, incluyendo el título de la película detectada.
+
+[EXTRAS]  MENÚ DE AJUSTES Y CONFIGURACIÓN PERSISTENTE
+
+Se ha superado el requisito básico añadiendo una pantalla de Ajustes de la Aplicación (MainMenuSettings).
+
+    Persistencia con SharedPreferences: El usuario puede definir manualmente el radio de detección (ejemplo. 500m ).
+
+    Consumo Dinámico: El valor configurado se almacena de forma persistente y es consultado por la lógica de Geofencing antes de registrar cualquier nueva alarma, otorgando al usuario control total sobre la sensibilidad de la aplicación.
+
+  ADAPTACIÓN DEL SERVICIO DE MENSAJERÍA (FCM)
+
+Se ha realizado una refactorización profunda del FCMService. El servicio ahora procesa un payload de datos extendido. Cuando se recibe una instrucción de "alta" vía mensaje de datos, el servicio es capaz de parsear las nuevas claves lat y lon, integrando automáticamente la ubicación geográfica en la base de datos local sin intervención del usuario.
+
+ DESAFÍOS TÉCNICOS Y RESOLUCIÓN DE PROBLEMAS
+
+Optimización de Rendimiento (ANR)
+
+Durante las pruebas en el emulador, se detectaron errores de tipo ANR (Application Not Responding) debido a la carga intensiva de Google Maps. Este problema se solventó mediante:
+
+    La optimización de los recursos del emulador (asignación de 6GB de RAM).
+
+    La implementación de tareas de carga de mapas de forma asíncrona, asegurando que el hilo principal permanezca liberado para la interacción del usuario.
+
+ Seguridad de Permisos en Android Moderno
+
+Se ha implementado la solicitud dinámica de permisos críticos:
+
+    ACCESS_FINE_LOCATION para el mapa.
+
+    ACCESS_BACKGROUND_LOCATION para asegurar la funcionalidad de las geocercas en Android 10 o superior, permitiendo que la app cumpla su función con la pantalla apagada.
+
+CONCLUSIÓN
+
+La Filmoteca ha evolucionado hacia una aplicación de servicios de plataforma completa. La combinación de Maps, Localización proactiva y Mensajería remota demuestra
+una arquitectura robusta, escalable y centrada en el usuario, cumpliendo con todos los objetivos pedagógicos y técnicos de la asignatura.
+
+
+
+/****************************************************************************************************/
+
+# Práctica Tema 1 - Servicios de las Plataformas Móviles, SPM - Práctica Google Services
+
+
 
 # 1. Objetivo de la Práctica
 

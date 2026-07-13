@@ -105,17 +105,20 @@ class FilmListActivity :
 
             // Cerrar sesión
             R.id.menu_close_session -> {
-
                 signOut()
-
                 return true
             }
 
             // Desconectar aplicación
             R.id.menu_disconnect -> {
-
                 revokeAccess()
+                return true
+            }
 
+            //Configuracion, Añadir un menú de ajustes que permita modificar los ajustes de los geocercados (+1 puntos opcional).
+            R.id.menu_settings -> {
+                val intent = Intent(this, MainMenuSettings::class.java)
+                startActivity(intent)
                 return true
             }
 

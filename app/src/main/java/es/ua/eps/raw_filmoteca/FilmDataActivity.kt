@@ -2,6 +2,7 @@ package es.ua.eps.raw_filmoteca
 
 import android.Manifest
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -43,6 +44,8 @@ class FilmDataActivity : AppCompatActivity() {
     private fun initUI() {
         bindings = ActivityFilmDataBinding.inflate(layoutInflater)
         setContentView(bindings.root)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setDisplayShowHomeEnabled(true)
     }
 
     private fun loadMovieData(index: Int) {
@@ -82,9 +85,15 @@ class FilmDataActivity : AppCompatActivity() {
                     putExtra("TITLE", film.title)
                     putExtra("DIRECTOR", film.director)
                     putExtra("YEAR", film.year)
+
+                    //Director y Año en el contenido
+                    val infoParaElMapa = "Director: ${film.director} | Año: ${film.year}"
+                    putExtra("SNIPPET", infoParaElMapa)
                 }
                 startActivity(intent)
             }
+
+            updateGeofenceButtons(film)
 
             // Botón Añadir Geocerca
             bindings.btnAddGeofence.setOnClickListener {
@@ -110,18 +119,26 @@ class FilmDataActivity : AppCompatActivity() {
             return
         }
 
+        // LEER EL RADIO DE AJUSTES
+        val sharedPref = getSharedPreferences("FilmotecaPrefs", Context.MODE_PRIVATE)
+        val radioConfigurado = sharedPref.getFloat("radio_geocerca", 500f)
+
+        // Creando el objeto Geofence
         val geofence = Geofence.Builder()
             .setRequestId(film.title ?: "film_geofence")
-            .setCircularRegion(film.lat, film.lon, 500f) // Radio 500m
+            .setCircularRegion(film.lat, film.lon, radioConfigurado) // <--- USAMOS EL RADIO DINÁMICO
             .setExpirationDuration(Geofence.NEVER_EXPIRE)
             .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)
             .build()
 
+
+        // Creando la petición
         val request = GeofencingRequest.Builder()
             .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER)
             .addGeofence(geofence)
             .build()
 
+        // Configurar el Intent para el receptor
         val intent = Intent(this, GeofenceBroadcastReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
             this, 0, intent,
@@ -129,24 +146,46 @@ class FilmDataActivity : AppCompatActivity() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             else PendingIntent.FLAG_UPDATE_CURRENT
         )
-
+          // Registrar en Google Play Services
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             geofencingClient.addGeofences(request, pendingIntent).run {
                 addOnSuccessListener {
-                    Toast.makeText(this@FilmDataActivity, "Aviso activado: 500m", Toast.LENGTH_SHORT).show()
+                 //  ESTADO Y BOTONES ACTUALIZANDO
+                    film.isGeofenceActive = true
+                    updateGeofenceButtons(film)
+                    Toast.makeText(this@FilmDataActivity,"Aviso activado a ${radioConfigurado.toInt()} metros",Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@FilmDataActivity, "Añadido geocercado para: ${film.title}", Toast.LENGTH_SHORT).show()
                 }
                 addOnFailureListener {
-                    Toast.makeText(this@FilmDataActivity, "Error al activar aviso", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@FilmDataActivity, "Error al añadir geocercado", Toast.LENGTH_SHORT).show()
                 }
             }
         }
     }
 
+    //Función para eliminar Geocerca
     private fun removeGeofence(film: Film) {
         geofencingClient.removeGeofences(listOf(film.title)).run {
             addOnSuccessListener {
-                Toast.makeText(this@FilmDataActivity, "Aviso desactivado", Toast.LENGTH_SHORT).show()
+                // ACTUALIZACIÓN DE ESTADO Y BOTONES
+                film.isGeofenceActive = false
+                updateGeofenceButtons(film)
+                Toast.makeText(this@FilmDataActivity, "Eliminado geocercado de: ${film.title}", Toast.LENGTH_SHORT).show()
             }
+            addOnFailureListener {
+                Toast.makeText(this@FilmDataActivity, "Error al eliminar aviso", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+//Función auxiliar para la visibilidad de los botones
+    private fun updateGeofenceButtons(film: Film) {
+        if (film.isGeofenceActive) {
+            bindings.btnAddGeofence.visibility = android.view.View.GONE
+            bindings.btnRemoveGeofence.visibility = android.view.View.VISIBLE
+        } else {
+            bindings.btnAddGeofence.visibility = android.view.View.VISIBLE
+            bindings.btnRemoveGeofence.visibility = android.view.View.GONE
         }
     }
 
@@ -182,4 +221,10 @@ class FilmDataActivity : AppCompatActivity() {
             }
         }
     }
+
+    override fun onSupportNavigateUp(): Boolean {
+        finish()
+        return true
+    }
+
 }
