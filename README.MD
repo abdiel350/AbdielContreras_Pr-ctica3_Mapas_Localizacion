@@ -77,6 +77,16 @@ CONCLUSIÓN
 La Filmoteca ha evolucionado hacia una aplicación de servicios de plataforma completa. La combinación de Maps, Localización proactiva y Mensajería remota demuestra
 una arquitectura robusta, escalable y centrada en el usuario, cumpliendo con todos los objetivos pedagógicos y técnicos de la asignatura.
 
+Video mostrando la ejecucion de la App: https://mega.nz/file/qZllHYoJ#Lx6Dtgwgg6fUyKKDqyY5s-V_8HB9uAaYaW-EVe-2pAQ
+
+# Sincronización de Plugins y Dependencias
+
+Se configuró el entorno de compilación para asegurar la compatibilidad entre Firebase y Kotlin, utilizando las versiones:
+
+    Gradle Plugin: 8.10.2
+    JDK VERSION 17.0.12
+    Kotlin: 1.9.0
+
 
 
 /****************************************************************************************************/
